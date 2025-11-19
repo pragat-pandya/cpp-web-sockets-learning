@@ -1,60 +1,53 @@
-# Main executable
-executable("websocket_client") {
-  sources = [
-    "src/main.cpp",
-    "src/websocket_client.cpp",
-    "src/websocket_frame.cpp",
-    "src/websocket_handshake.cpp",
-    "src/ssl_wrapper.cpp",
-    "src/utils.cpp",
-  ]
+# Shared settings -------------------------------------------------------------
 
-  include_dirs = [
-    "include",
-  ]
+websocket_sources = [
+  "src/main.cpp",
+  "src/websocket_client.cpp",
+  "src/websocket_frame.cpp",
+  "src/websocket_handshake.cpp",
+  "src/ssl_wrapper.cpp",
+  "src/utils.cpp",
+]
 
-  cflags_c = []
-  cflags_cc = [
-    "-std=c++17",
-    "-Wall",
-    "-Wextra",
-    "-Wpedantic",
-  ]
 
-  # Link against OpenSSL for SSL/TLS support
-  libs = [
-    "ssl",
-    "crypto",
-  ]
+# Executables ----------------------------------------------------------------
 
-  # macOS specific
-  if (target_os == "mac") {
-    frameworks = [ "Security.framework" ]
+if (current_toolchain == "//build/toolchain:debug") {
+  executable("websocket_client_debug") {
+    sources = websocket_sources
   }
 }
 
-# Unit tests
-executable("websocket_client_tests") {
-  testonly = true
-  sources = [
-    "tests/test_main.cpp",
-    "src/websocket_frame.cpp",
-    "src/websocket_handshake.cpp",
-    "src/utils.cpp",
-  ]
-
-  include_dirs = [
-    "include",
-  ]
-
-  cflags_cc = [
-    "-std=c++17",
-    "-Wall",
-    "-Wextra",
-  ]
-
-  libs = [
-    "ssl",
-    "crypto",
-  ]
+if (current_toolchain == "//build/toolchain:release") {
+  executable("websocket_client_release") {
+    sources = websocket_sources
+  }
 }
+
+if (current_toolchain == "//build/toolchain:debug") {
+  group("websocket_client_release") {
+    public_deps = [ ":websocket_client_release(//build/toolchain:release)" ]
+  }
+
+  group("websocket_client") {
+    public_deps = [
+      ":websocket_client_debug",
+      ":websocket_client_release",
+    ]
+  }
+}
+
+# Unit tests -----------------------------------------------------------------
+
+if (current_toolchain == "//build/toolchain:debug") {
+  executable("websocket_client_tests") {
+    testonly = true
+    sources = [
+      "tests/test_main.cpp",
+      "src/websocket_frame.cpp",
+      "src/websocket_handshake.cpp",
+      "src/utils.cpp",
+    ]
+  }
+}
+

@@ -1,32 +1,104 @@
-toolchain("default") {
+declare_args() {
+  openssl_root = "/opt/homebrew/opt/openssl@3"
+}
+
+include_dir = rebase_path("//include", root_build_dir)
+openssl_include_dir = rebase_path(openssl_root + "/include", root_build_dir)
+openssl_lib_dir = rebase_path(openssl_root + "/lib", root_build_dir)
+
+openssl_libs = "-L" + openssl_lib_dir + " -lssl -lcrypto"
+mac_link_flags = ""
+if (host_os == "mac") {
+  mac_link_flags = "-framework Security"
+}
+
+common_warning_flags = "-Wall -Wextra -Wpedantic -I" + include_dir + " -I" + openssl_include_dir
+link_common_flags = openssl_libs + " " + mac_link_flags
+
+toolchain("debug") {
+  compile_flags = common_warning_flags + " -g -O0 -DDEBUG"
+
   tool("cc") {
-    command = "clang"
-    outputs = [ "$object_subdir/{{source_name_part}}.o" ]
+    command = "clang " + compile_flags + " -c {{source}} -o {{output}}"
+    description = "cc {{source}}"
+    outputs = [ "{{source_out_dir}}/{{label_name}}__{{source_name_part}}.o" ]
   }
+
   tool("cxx") {
-    command = "clang++"  
-    outputs = [ "$object_subdir/{{source_name_part}}.o" ]
+    command = "clang++ " + compile_flags + " -std=c++17 -c {{source}} -o {{output}}"
+    description = "cxx {{source}}"
+    outputs = [ "{{source_out_dir}}/{{label_name}}__{{source_name_part}}.o" ]
   }
+
   tool("alink") {
-    command = "ar"
-    rspfile = "$out.rsp"
-    rspfile_content = "$in_newline"
-    outputs = [ "$out" ]
+    command = "ar rcs {{output}} {{inputs}}"
+    description = "ar {{target_output_name}}"
+    outputs = [ "{{target_out_dir}}/{{target_output_name}}" ]
   }
-  tool("link") {
-    command = "clang++"
-    outputs = [ "$out" ]
-  }
+
   tool("solink") {
-    command = "clang++ -shared"
-    outputs = [ "$out" ]
+    command = "clang++ -shared -o {{output}} {{inputs}} " + link_common_flags
+    description = "solink {{target_output_name}}"
+    outputs = [ "{{target_out_dir}}/{{target_output_name}}" ]
   }
+
+  tool("link") {
+    command = "clang++ -o {{output}} {{inputs}} " + link_common_flags
+    description = "link {{target_output_name}}"
+    outputs = [ "{{target_out_dir}}/{{target_output_name}}" ]
+  }
+
   tool("stamp") {
-    command = "touch"
-    outputs = [ "$out" ]
+    command = "touch {{output}}"
+    description = "stamp {{output}}"
   }
+
   tool("copy") {
-    command = "cp"
-    outputs = [ "$out" ]
+    command = "cp {{source}} {{output}}"
+    description = "copy {{source}}"
+  }
+}
+
+toolchain("release") {
+  compile_flags = common_warning_flags + " -O2 -DNDEBUG"
+
+  tool("cc") {
+    command = "clang " + compile_flags + " -c {{source}} -o {{output}}"
+    description = "cc {{source}}"
+    outputs = [ "{{source_out_dir}}/{{label_name}}__{{source_name_part}}.o" ]
+  }
+
+  tool("cxx") {
+    command = "clang++ " + compile_flags + " -std=c++17 -c {{source}} -o {{output}}"
+    description = "cxx {{source}}"
+    outputs = [ "{{source_out_dir}}/{{label_name}}__{{source_name_part}}.o" ]
+  }
+
+  tool("alink") {
+    command = "ar rcs {{output}} {{inputs}}"
+    description = "ar {{target_output_name}}"
+    outputs = [ "{{target_out_dir}}/{{target_output_name}}" ]
+  }
+
+  tool("solink") {
+    command = "clang++ -shared -o {{output}} {{inputs}} " + link_common_flags
+    description = "solink {{target_output_name}}"
+    outputs = [ "{{target_out_dir}}/{{target_output_name}}" ]
+  }
+
+  tool("link") {
+    command = "clang++ -o {{output}} {{inputs}} " + link_common_flags
+    description = "link {{target_output_name}}"
+    outputs = [ "{{target_out_dir}}/{{target_output_name}}" ]
+  }
+
+  tool("stamp") {
+    command = "touch {{output}}"
+    description = "stamp {{output}}"
+  }
+
+  tool("copy") {
+    command = "cp {{source}} {{output}}"
+    description = "copy {{source}}"
   }
 }
