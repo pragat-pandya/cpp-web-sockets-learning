@@ -1,0 +1,7 @@
+# C++ configuration for the project
+
+declare_args() {
+  # Use C++17 standard
+  cpp_std = "c++17"
+}
+

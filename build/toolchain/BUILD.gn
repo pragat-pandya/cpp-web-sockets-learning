@@ -1,0 +1,32 @@
+toolchain("default") {
+  tool("cc") {
+    command = "clang"
+    outputs = [ "$object_subdir/{{source_name_part}}.o" ]
+  }
+  tool("cxx") {
+    command = "clang++"  
+    outputs = [ "$object_subdir/{{source_name_part}}.o" ]
+  }
+  tool("alink") {
+    command = "ar"
+    rspfile = "$out.rsp"
+    rspfile_content = "$in_newline"
+    outputs = [ "$out" ]
+  }
+  tool("link") {
+    command = "clang++"
+    outputs = [ "$out" ]
+  }
+  tool("solink") {
+    command = "clang++ -shared"
+    outputs = [ "$out" ]
+  }
+  tool("stamp") {
+    command = "touch"
+    outputs = [ "$out" ]
+  }
+  tool("copy") {
+    command = "cp"
+    outputs = [ "$out" ]
+  }
+}

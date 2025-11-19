@@ -1,0 +1,4 @@
+# Build configuration file
+# This sets up the default toolchain
+
+set_default_toolchain("//build/toolchain:default")

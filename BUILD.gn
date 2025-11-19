@@ -1,0 +1,60 @@
+# Main executable
+executable("websocket_client") {
+  sources = [
+    "src/main.cpp",
+    "src/websocket_client.cpp",
+    "src/websocket_frame.cpp",
+    "src/websocket_handshake.cpp",
+    "src/ssl_wrapper.cpp",
+    "src/utils.cpp",
+  ]
+
+  include_dirs = [
+    "include",
+  ]
+
+  cflags_c = []
+  cflags_cc = [
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+  ]
+
+  # Link against OpenSSL for SSL/TLS support
+  libs = [
+    "ssl",
+    "crypto",
+  ]
+
+  # macOS specific
+  if (target_os == "mac") {
+    frameworks = [ "Security.framework" ]
+  }
+}
+
+# Unit tests
+executable("websocket_client_tests") {
+  testonly = true
+  sources = [
+    "tests/test_main.cpp",
+    "src/websocket_frame.cpp",
+    "src/websocket_handshake.cpp",
+    "src/utils.cpp",
+  ]
+
+  include_dirs = [
+    "include",
+  ]
+
+  cflags_cc = [
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+  ]
+
+  libs = [
+    "ssl",
+    "crypto",
+  ]
+}
